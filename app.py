@@ -14,13 +14,13 @@ st.set_page_config(
 st.title("🤖 E-Commerce Dashboard + AI Assistant")
 st.caption("Ask questions about revenue, time periods, categories, and regions.")
 
-# Generate dummy data
+# generates dummy data
 df = make_data(750)
 
 regions = ["All regions"] + sorted(df["region"].unique().tolist())
 categories = ["All categories"] + sorted(df["category"].unique().tolist())
 
-# Sidebar filters
+# adding sidebar filters
 with st.sidebar:
     st.header("Data filters")
     selected_region = st.selectbox("Region", regions)
@@ -34,7 +34,7 @@ if selected_region != "All regions":
 if selected_category != "All categories":
     filtered = filtered[filtered["category"] == selected_category]
 
-# Yesterday's KPIs
+# yesterday's KPIs
 today = pd.Timestamp.today().normalize()
 yesterday = today - pd.Timedelta(days=1)
 
@@ -53,7 +53,7 @@ a.metric("Total revenue", f"€{revenue:,.2f}")
 b.metric("Number of orders", f"{orders:,}")
 c.metric("Average order value", f"€{aov:,.2f}")
 
-# Revenue over the last 30 days
+# the revenue over the last 30 days
 last30 = filtered[
     (filtered["order_date"] >= today - pd.Timedelta(days=30)) &
     (filtered["order_date"] < today)
@@ -72,7 +72,7 @@ with r:
     st.subheader("Revenue by category")
     st.bar_chart(last30.groupby("category")["revenue"].sum())
 
-# AI Chatbot
+# ai chatbot
 st.divider()
 st.subheader("Ask the AI assistant")
 
@@ -81,7 +81,7 @@ st.write(
     "Which category earned the most? Compare revenue by region."
 )
 
-# Store conversation history
+# store conversation history
 if "messages" not in st.session_state:
     st.session_state.messages = []
 
@@ -99,7 +99,7 @@ if question:
     with st.chat_message("user"):
         st.markdown(question)
 
-    # Determine requested time period
+    # determines requested time period
     q = question.lower()
 
     if "previous week" in q or "last week" in q or "7 days" in q:
@@ -132,7 +132,7 @@ if question:
         .sum().round(2).to_dict()
     )
 
-    # Prepare factual data for Gemini
+    # prepares factual data for Gemini
     data_context = (
         f"Period: {period_name}. "
         f"Total revenue: €{total:,.2f}. "
@@ -143,7 +143,7 @@ if question:
         f"category={selected_category}."
     )
 
-    # Read Gemini API key securely
+    # reads Gemini API key securely
     api_key = None
 
     try:
@@ -167,10 +167,10 @@ if question:
 
         else:
             try:
-                # Connect to Google Gemini
+                # connects to Google Gemini
                 client = genai.Client(api_key=api_key)
 
-                # Include recent conversation history
+                # includes recent conversation history
                 history = "\n".join(
                     f"{m['role'].upper()}: {m['content']}"
                     for m in st.session_state.messages[-8:]
@@ -217,7 +217,7 @@ USER QUESTION:
         {"role": "assistant", "content": answer}
     )
 
-# Display generated data
+# displays generated data
 with st.expander("View generated data"):
     st.write(f"Dataset size: {len(df)} rows.")
     st.dataframe(filtered, use_container_width=True)
